@@ -1,0 +1,80 @@
+const clips = [
+ [
+  "Same speed, different momentum",
+  "Momentum = mass × velocity",
+  "Momentum (kg·m/s)",
+  "Car",
+  "Truck",
+  50000,
+  225000,
+  "A car and a truck both travel at 25 meters per second. Which is harder to stop?",
+  "Multiply the mass of the 2,000 kg car by its speed. Its momentum is 50,000 kg·m/s.",
+  "The 9,000 kg truck has 225,000 kg·m/s of momentum. Both point in the direction of travel.",
+  "The truck needs 4.5 times the stopping impulse. For either vehicle, a longer stop reduces the average force."
+ ],
+ [
+  "How much power does a motor use?",
+  "Electrical power = voltage × current",
+  "Electrical input (W)",
+  "Motor A",
+  "Motor B",
+  12,
+  24,
+  "Two motors share a 12 volt supply. One draws 1 amp, the other draws 2 amps.",
+  "For motor A, multiply 12 volts by 1 amp. Its electrical input is 12 watts.",
+  "Motor B draws twice the current at the same voltage. It takes 24 watts of electrical power.",
+  "Together they draw 36 watts. Measuring thrust would tell us more about how well each motor moves a robot."
+ ],
+ [
+  "Can we slow riverbank erosion?",
+  "Compare the change in bank position",
+  "Bank retreat (cm)",
+  "Bare sand",
+  "With stones",
+  6,
+  2,
+  "A road borders a river. How might a layer of stones affect erosion? Try a model with sand.",
+  "Run the same amount of water for the same time in both trials. In this example the bare bank retreats 6 cm.",
+  "With stones along the bank, the model loses 2 cm. That is 4 cm less than the first trial.",
+  "The protected bank lost one third as much. Repeat the test before recommending a design."
+ ],
+ [
+  "Which fuel cell car runs longer per mL?",
+  "Run time per mL = time ÷ fuel volume",
+  "Run time per mL (s/mL)",
+  "Car A",
+  "Car B",
+  6,
+  5,
+  "In a sample race, car A runs for 30 seconds and car B runs for 40. But they use different amounts of fuel.",
+  "Car A uses 5 mL of hydrogen. Divide 30 seconds by 5 mL to get 6 seconds per mL.",
+  "Car B uses 8 mL. Its 40 seconds divided by 8 mL gives only 5 seconds per mL.",
+  "Car B runs longer overall. Car A lasts longer per unit of fuel. What if the goal were distance instead?"
+ ],
+ [
+  "Pressure below the surface",
+  "Pressure gradient = change in pressure ÷ change in depth",
+  "Pressure (psi)",
+  "500 ft",
+  "1,000 ft",
+  230,
+  470,
+  "A sensor travels down a well. How quickly does pressure rise as it descends?",
+  "At 500 feet, the sensor reads 230 pounds per square inch. One reading alone cannot give us a slope.",
+  "At 1,000 feet it reads 470 psi. Pressure rose by 240 psi while the sensor traveled 500 feet deeper.",
+  "Divide 240 by 500. The average pressure gradient is 0.48 psi per foot over this interval."
+ ],
+ [
+  "How does a lever help your hand?",
+  "Turning moment = force × perpendicular distance",
+  "Turning moment (N·m)",
+  "5 cm arm",
+  "20 cm arm",
+  2,
+  8,
+  "A gripper rotates around a hinge. How can we get more turning effect from the same force?",
+  "Apply 40 newtons at right angles, 5 cm from the hinge. Multiply 40 by 0.05 meters to get 2 newton-meters.",
+  "Move the force to 20 cm. The same 40 newtons times 0.20 meters now gives 8 newton-meters.",
+  "Four times the distance gives four times the moment. Try moving the string on a cardboard finger."
+ ]
+];
