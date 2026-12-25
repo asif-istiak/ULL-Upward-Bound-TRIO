@@ -160,6 +160,13 @@ const Classroom = (() => {
   document.title=label+' | UL Lafayette TRIO Upward Bound'
   let intro=subj?'<a class="crumb" href="#classes">← All subjects</a>':'<div class="tag">TRIO Upward Bound</div>'
   root.innerHTML='<section class="wash"><div class="wrap library-head">'+intro+'<h1>'+safe(label)+'</h1><p>'+(subj?subj.lessons.length+' classes':'45 classes across nine subjects')+'. Scroll through slides, try a student lab or download a PowerPoint.</p><div class="filter-bar"><label>'+mag+'<input type="search" id="lookup" aria-label="Search classes" placeholder="Search topics, projects or careers"></label><select id="subject" aria-label="Filter by subject"><option value="">All subjects</option>'+subjects.map(s=>'<option value="'+s.slug+'" '+(s===subj?'selected':'')+'>'+safe(s.name)+'</option>').join('')+'</select></div></div></section><section class="wrap shelves"><div class="between"><h2 id="count" aria-live="polite"></h2><button id="reset-search" class="jump" hidden>Clear search</button></div><div id="catalogue"></div></section>'
+  if(!subj){
+    const pack=el('a','case-download')
+    pack.href='Engineering-Classes-Revised.zip'
+    pack.download='Engineering-Classes-Revised.zip'
+    pack.textContent='Download the 32 revised PowerPoints with presenter notes (ZIP, 5 MB)'
+    $('.library-head').append(pack)
+  }
   const search=$('#lookup'),cat=$('#catalogue')
   const paint=()=>{
    let words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
