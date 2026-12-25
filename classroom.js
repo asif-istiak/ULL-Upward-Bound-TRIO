@@ -13,7 +13,7 @@ const Classroom = (() => {
  const dl = (d,label='Download PowerPoint') => '<a class="btn getdeck" download="'+safe(d.file)+'" href="'+ppt(d)+'" title="Download '+safe(d.topic)+' ('+(d.bytes/1e6).toFixed(1)+' MB)" aria-label="Download '+safe(d.topic)+' PowerPoint">'+down+label+'</a>'
  const link=(d,label='Open slides')=>'<a class="btn dark" href="#class/'+d.id+'">'+label+arrow+'</a>'
  const bysub = (s,label) => '<a href="#classes/'+s.slug+'">'+safe(label||s.name)+'</a>'
- let subjects,current,searchTerm=''
+ let subjects,current,searchTerm='',searchScope=''
  function leave(){
   if(!current)return
   current.controller.abort()
@@ -136,6 +136,8 @@ const Classroom = (() => {
   return '<article class="class-row"><div class="l-num">'+num(j+1)+'</div><div>'+(context?'<div class="l-field">'+safe(s.name)+'</div>':'')+'<h3><a href="#class/'+d.id+'">'+safe(d.topic)+'</a></h3><p>'+safe(d.hook)+'</p></div><div class="l-actions">'+link(d,'View slides')+dl(d,'PPTX')+'</div></article>'
  }
  function shelf(root,subj){
+  if(searchScope!==(subj?.slug||''))searchTerm=''
+  searchScope=subj?.slug||''
   let label=subj?subj.name:'Class library'
   document.title=label+' | UL Lafayette TRIO Upward Bound'
   let intro=subj?'<a class="crumb" href="#classes">← All subjects</a>':'<div class="tag">TRIO Upward Bound</div>'
@@ -212,7 +214,7 @@ const Classroom = (() => {
      btn.classList.add('picked')
      feedback.classList.toggle('right',!target.hidden)
      if(target.hidden){
-      const prompt=Array.from(target.frame.querySelectorAll('.s-text:not(.s-title):not(button)')).map(q=>q.textContent)
+      const prompt=Array.from(target.frame.querySelectorAll('.s-text:not(.s-title):not(button)')).map(q=>q.textContent).filter(q=>q!=='Hint')
       feedback.innerHTML='<b>Try again</b> &nbsp; '+safe(prompt.join(' '))+' <button>Open hint slide</button>'
       $('button',feedback).onclick=()=>jump(target.n)
      }else{
@@ -278,7 +280,7 @@ const Classroom = (() => {
   root.innerHTML='<div class="wrap section" role="status">Opening classes…</div>'
   root.focus({preventScroll:true})
   try{
-   if(!subjects)subjects=await (await get('catalog.json',t)).json()
+   if(!subjects)subjects=await (await get('catalog.json?v=2',t)).json()
    if(t!==current)return
    if(route==='classes'){shelf(root,subjects.find(s=>s.slug===id));return}
    let s=subjects.find(s=>s.lessons.some(d=>d.id===id)),d=s?.lessons.find(x=>x.id===id)

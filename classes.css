@@ -5,10 +5,10 @@
 .library-head p,.lesson-head p{margin:14px 0 0;font-size:1.1rem}
 .library-head h1{font-size:clamp(2.15rem,4vw,3.6rem)}
 .filter-bar{display:flex;gap:14px;margin-top:25px;max-width:960px}
-.filter-bar label{display:flex;align-items:center;background:white;gap:12px;border:1px solid #adbed0;padding:0 17px;border-radius:9px;flex:1}
+.filter-bar label{margin:0;min-width:0;display:flex;align-items:center;background:white;gap:12px;border:1px solid #adbed0;padding:0 17px;border-radius:9px;flex:1}
 .filter-bar label:focus-within{outline:2px solid var(--blue)}
 .filter-bar input{border:0;width:100%;height:51px;min-width:0;outline:none}
-.filter-bar select{appearance:auto;background:white;border:1px solid #adbed0;padding:9px 15px;border-radius:9px;max-width:43%;font-weight:600;cursor:pointer}
+.filter-bar select{appearance:auto;height:53px;background:white;border:1px solid #adbed0;padding:9px 15px;border-radius:9px;max-width:43%;font-weight:600;cursor:pointer}
 .shelves{padding:35px 0 72px}
 .shelves h2{font-size:1.65rem}
 #reset-search[hidden]{display:none}
@@ -93,3 +93,10 @@
 
 
 @media(max-width:560px){.deck-toolbar select{width:30vw;padding-left:6px}.subject-tile img{align-self:center;min-height:131px}.s-text{word-break:normal}.slide-bar button{padding:4px 2px}.library-head input{flex:1}}
+@media(max-width:560px){
+.lesson-lead .l-actions{display:grid;grid-template-columns:auto 1fr;width:100%}
+.lesson-lead .btn{font-size:clamp(.76rem,3vw,.9rem);padding:12px 7px;gap:5px}
+.lesson-lead .btn svg{width:16px}
+.viewer .paper button{touch-action:manipulation}
+.filter-bar label{padding-inline:12px}
+}
