@@ -40,7 +40,7 @@ function browse(id,host) {
  const cards=[projects[63].steps[2],projects[21].steps[3],projects[58].steps[2],projects[68].steps[2]]
  host.innerHTML=`<section class="pl"><div class="pl-sky"><div class="wrap pl-head">
  <div><div class="tag">K–12 design challenges</div>
- <h1>Engineering projects</h1>
+ <h1>Starter projects</h1>
  <p>Build a paper gripper, steer a rover or test a bridge. Explore 90 projects across nine fields with everyday materials and four illustrated steps each.</p>
  <div class="actions">${download()}${link(pdf+'#page=96','Student test sheet','btn light')}</div>
  </div><div class="pl-preview" aria-hidden="true">${cards.map(s=>'<div>'+s.art+'</div>').join('')}</div>
@@ -67,7 +67,7 @@ function browse(id,host) {
    return `<section class="pl-group"><div class="pl-row"><h2>${escape(g.field)}</h2>${link(go('classes/'+g.slug),'View classes →')}</div><div class="pl-grid">${matches.map(q=>{
     const done=retrieve(q.id).done.filter(Boolean).length
     const step=['EE-03','AE-04','CS-09','EM-10','AE-09','ME-06','BE-09','CE-02','ME-10'].includes(q.id)?3:2
-    return `<a id="card-${q.id}" href="#projects/${q.id}" class="pl-card"><div class="pl-fig">${q.steps[step].art}</div><div class="pl-body"><small>${info(q)}</small><h3>${escape(q.title)}</h3><p>${escape(q.ask)}</p><strong>${done===4?'Completed ✓':done?'Resume · '+done+'/4 steps':'Open project'} <span>→</span></strong></div></a>`
+    return `<a id="card-${q.id}" href="#foundations/${q.id}" class="pl-card"><div class="pl-fig">${q.steps[step].art}</div><div class="pl-body"><small>${info(q)}</small><h3>${escape(q.title)}</h3><p>${escape(q.ask)}</p><strong>${done===4?'Completed ✓':done?'Resume · '+done+'/4 steps':'Open project'} <span>→</span></strong></div></a>`
    }).join('')}</div></section>`}).join('')||'<p class="pl-empty">No project matches these filters. Try a different material, field or time limit.</p>'
  }
  find('#plquery').oninput=e=>{keyword=e.target.value;refresh()}
@@ -75,13 +75,13 @@ function browse(id,host) {
  find('#pltime').onchange=e=>{time=e.target.value;refresh()}
  find('#plfield').onchange=e=>{
   lastField=e.target.value;lastViewed=""
-  history.replaceState(null,"","#projects"+(lastField?"/"+lastField:""))
+  history.replaceState(null,"","#foundations"+(lastField?"/"+lastField:""))
   browse(lastField,host)
   host.querySelector('#plfield').focus({preventScroll:true})
  }
  find('#plreset').onclick=()=>{
   keyword='';time='';level='';lastViewed=''
-  if(field){history.replaceState(null,"","#projects");browse('',host)}
+  if(field){history.replaceState(null,"","#foundations");browse('',host)}
   else{find('#plgrade').value='';find('#plquery').value='';find('#pltime').value='';refresh()}
   find('#plquery').focus()
  }
@@ -91,16 +91,16 @@ function detail(q,host){
  const i=projects.indexOf(q), group=projects.filter(x=>x.code===q.code)
  const state=retrieve(q.id)
  const related=group[(i+1)%10]
- const help=go('class/'+q.lesson)
+ const help=go('lab/'+q.lesson)
  const projectPage=pdf+'#page='+(i+6)
  const pos=i%10+1
  lastViewed=q.id
  host.innerHTML=`<article class="pl pl-project">
  <div class="pl-sky"><div class="wrap pl-title">
- <div class="pl-crumbs">${link('#projects','All projects')} <span>/</span> ${link('#projects/'+q.slug,escape(q.field))}</div>
+ <div class="pl-crumbs">${link('#foundations','All projects')} <span>/</span> ${link('#foundations/'+q.slug,escape(q.field))}</div>
  <div class="tag">Project ${pos} of 10 &nbsp; · &nbsp; ${info(q)}</div>
  <h1>${escape(q.title)}</h1>
- <div class="actions">${link(help,'Open class · '+escape(q.topic),'btn dark')}${link(projectPage,'Project PDF · p. '+(i+6),'btn light')}<button class="btn light" data-print>Print project</button></div>
+ <div class="actions">${link(help,'Practice lab · '+escape(q.topic),'btn dark')}${link(projectPage,'Project PDF · p. '+(i+6),'btn light')}<button class="btn light" data-print>Print project</button></div>
  </div></div>
  <div class="wrap pl-content">
  <div class="pl-setup"><section><h2>Brainstorm</h2><p>${escape(q.ask)}</p></section><section><h2>Materials</h2><p>${escape(q.materials)}.</p></section></div>
@@ -112,7 +112,7 @@ function detail(q,host){
  <p id="plsave">Progress and notes stay in this browser when storage is available. Leave out names and private information.</p>
  ${['My prediction','Trial results and units','One change I would make'].map((s,j)=>'<label>'+s+'<textarea rows="3" maxlength="1600">'+escape(state.notes[j]||'')+'</textarea></label>').join('')}
  </details>
- <div class="pl-row pl-bottom">${link('#projects/'+q.slug,'← All 10 projects')}${link('#projects/'+related.id,'Next · '+escape(related.title)+' →')}</div>
+ <div class="pl-row pl-bottom">${link('#foundations/'+q.slug,'← All 10 projects')}${link('#foundations/'+related.id,'Next · '+escape(related.title)+' →')}</div>
  <div class="pl-row pl-more">${download()}${link(pdf+'#page=96','Student test sheet')}${link(go('college'),'Explore college paths →')}</div>
  </div></article>`
  const checks=Array.from(host.querySelectorAll('.pl-step input')),notes=Array.from(host.querySelectorAll('.pl-notes textarea'))

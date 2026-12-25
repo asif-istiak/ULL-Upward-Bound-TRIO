@@ -6,19 +6,19 @@ This guide helps high school seniors explore engineering through projects and co
 
 ## Classes and presentations
 
-[Browse all 93 classes](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes)
+[Browse all 45 classes](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes)
 
-Search by topic, classroom materials, project or career. Each presentation has a scrolling view with playable demonstrations and an optional reading view. Use **Copy link** beside a slide to share it. **Student lab** opens the interactive quiz and printable activity. For all the original transitions and presentation notes, choose **Download PowerPoint** and open the file in desktop PowerPoint.
+The main library features 13 original Mechanical Engineering classes and 32 new case-based lessons. Browse each deck online, open presenter notes or download the PowerPoint. The new classes include a live browser exercise and a related practice lab with videos and a quiz. Earlier topics remain available as supplemental practice.
 
 - [Mechanical Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/mechanical) (13 classes)
-- [Electrical & Computer Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/electrical) (10 classes)
-- [Civil Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/civil) (10 classes)
-- [Chemical Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/chemical) (10 classes)
-- [Petroleum Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/petroleum) (10 classes)
-- [Biomedical Engineering & Biomechanics](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/biomedical) (10 classes)
-- [Aerospace Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/aerospace) (10 classes)
-- [Computer Science & Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/computing) (10 classes)
-- [Engineering & Technology Management](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/management) (10 classes)
+- [Electrical & Computer Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/electrical) (4 classes)
+- [Civil Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/civil) (4 classes)
+- [Chemical Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/chemical) (4 classes)
+- [Petroleum Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/petroleum) (4 classes)
+- [Biomedical Engineering & Biomechanics](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/biomedical) (4 classes)
+- [Aerospace Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/aerospace) (4 classes)
+- [Computer Science & Engineering](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/computing) (4 classes)
+- [Engineering & Technology Management](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#classes/management) (4 classes)
 
 ## Classroom links
 
@@ -37,6 +37,8 @@ Edit the concepts and projects in `fields.js` and `more-fields.js`, quiz questio
 
 Students can print their work and clear their notes on shared devices. Keep student records, submissions and staff documents out of this public repository.
 
-The slide reader uses the original files in `classes/`. A class ID such as `ME-09` connects the catalog entry in `catalog.json`, the PowerPoint and its HTML lab inside `labs.zip`. In each HTML lab, the media placeholders refer to files inside that PowerPoint. Keep them synchronized when revising a class. A current browser with raw DEFLATE support is needed for in-browser playback. No third-party presentation host or sign-in is required.
+The reader uses studio-catalog.json, the root studio PowerPoints and the original Mechanical files. Browser exercises are in case-tools.js. The original topic files in classes/ supply video assets to labs.zip.
 
-The viewer in `classroom.js` supports these 28-slide lesson decks. It reads the text boxes, images, media, notes and internal slide destinations. The final state of progressive builds is visible when scrolling. Keep all six hidden feedback slides when updating a presentation.
+## Fabrication studio
+
+[38 supervised builds](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#projects) include a printable handbook and Arduino files. The 3D images illustrate the build stages. Instructors must verify dimensions, tools, code and load limits before use. The [90 earlier starter activities](https://asif-istiak.github.io/ULL-Upward-Bound-TRIO/#foundations) remain separate.

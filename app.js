@@ -13,13 +13,13 @@ const guideCards=()=>fields.map((f,i)=>`<a class="card" href="#field/${f.id}">${
 function home(){return `<section class="hero"><div class="wrap">
 <div><div class="tag">High school engineering guide</div><h1>Explore <span>engineering</span></h1>
 <p>What does it take to fly a jet, build a bridge or pilot an underwater robot? Try real engineering challenges and find your path at UL Lafayette.</p>
-<div class="actions">${link('classes','Browse 93 classes')}${link('projects','Browse 90 projects','light')}</div></div>
+<div class="actions">${link('classes','Browse 45 classes')}${link('projects','Browse 38 builds','light')}</div></div>
 <img class="heroart" width="1350" height="900" style="height:auto" fetchpriority="high" src="engineering.webp" alt="A sketch of a research jet flying over a cable-stayed bridge and an underwater robot"></div></section>
 <section class="wash section" id="fields"><div class="wrap"><div class="titleline"><h2>Engineering fields</h2><a class="jump" href="#college">${compass} Compare college paths</a></div><div class="grid">${guideCards()}</div></div></section>
 <section class="wrap homeinfo"><div><div class="tag">The big idea</div><h2>What is engineering?</h2><p>Engineering means using science, math and creativity to design something people need. It starts with a problem, like inspecting a bridge after a storm without putting a person in the water.</p><p>You set limits on cost and materials, build a model, test it and make one change. The evidence helps you decide whether the design got better.</p><h3>Why choose engineering?</h3><p>If you enjoy finding out why something failed, try the bumper test. If you like helping people move more easily, build the gripper. Notice which problem you want to keep working on. That’s a clue to what you might enjoy studying.</p><a class="jump" href="#course">See the six-week class plan</a></div><div class="paper"><div class="pill">SeaPerch challenge</div><h2 style="margin-top:16px">Can you keep a robot level?</h2><p>Carry a sensor across a Louisiana waterway. Model the payload with paper clips and see how much stability you can get from one sheet of foil.</p>${link("project/seaperch","Try the challenge","light")}</div></section>`}
 function field(i){
  const f=fields[i],l=f.lab
- return `<div class="wash"><div class="wrap intro row"><div><a class="crumb" href="#fields">All engineering fields</a><h1>${f.name} Engineering</h1><p>${f.intro}</p><div class="actions">${link('classes/'+f.id,'View classes')}${link('projects/'+f.id,'Explore 10 projects','light')}${watch(i)}${link('quiz/'+f.id,'Take a quiz','light')}</div></div><img class="fieldpic" alt="" src="field-${i}.webp"></div></div>
+ return `<div class="wash"><div class="wrap intro row"><div><a class="crumb" href="#fields">All engineering fields</a><h1>${f.name} Engineering</h1><p>${f.intro}</p><div class="actions">${link('classes/'+f.id,'View classes')}${link('projects/'+f.id,'Explore builds','light')}${watch(i)}${link('quiz/'+f.id,'Take a quiz','light')}</div></div><img class="fieldpic" alt="" src="field-${i}.webp"></div></div>
  <div class="wrap section columns"><div class="flow">
  <section><div class="tag">Key concepts</div><h2>${f.hook}</h2>${f.topics.map(([t,d,m],j)=>`<details ${!j?'open':''}><summary>${t}</summary><p>${d}</p><div class="formula">${m}</div></details>`).join('')}</section>
  <section><h2>Try it with your team</h2><p>${f.project[3]}</p>${link('project/'+f.id,f.project[0],'dark')}</section></div>
@@ -31,7 +31,7 @@ function field(i){
 }
 function lab(i){const l=fields[i].lab,el=$('#slider');const calc=()=>{let x=+el.value;$('#value').textContent=x+' '+l[3];el.setAttribute('aria-valuetext',x+' '+l[3]);$('#result').textContent=l[8](x).toLocaleString('en-US',{maximumFractionDigits:3})+' '+l[9]};el.oninput=calc;$('#reset').onclick=()=>{el.value=l[7];calc()};calc()}
 function catalog(video){
- return (video?heading('Visual lessons','Watch engineering in action','Follow a worked example in 28 seconds. Each silent video includes on-screen explanations and a text transcript.'):heading('More design challenges','Starter workshops','Choose a problem, test an idea and improve your design. Each project has a printable worksheet. Use a calculator or paper for the data challenges.',`<div class="actions">${link('projects','Browse 90 projects')}${link('project/seaperch','SeaPerch team challenge')}${link('course','Six-week plan','light')}</div>`))+
+ return (video?heading('Visual lessons','Watch engineering in action','Follow a worked example in 28 seconds. Each silent video includes on-screen explanations and a text transcript.'):heading('More design challenges','Starter workshops','Choose a problem, test an idea and improve your design. Each project has a printable worksheet. Use a calculator or paper for the data challenges.',`<div class="actions">${link('projects','Browse 38 builds')}${link('project/seaperch','SeaPerch team challenge')}${link('course','Six-week plan','light')}</div>`))+
  `<div class="wrap section grid">${fields.map((f,i)=>`<${video?'button data-video="'+i+'"':'a href="#project/'+f.id+'"'} class="tile"><div class="between">${img(i)}<span class="pill">${video?'0:28':f.project[1]}</span></div><div class="badge">${f.name}</div><h3>${video?clips[i][0]:f.project[0]}</h3><p>${video?clips[i][7]:f.project[3]}</p><span class="jump">${video?play+' Watch lesson':'Open project'}</span></${video?'button':'a'}>`).join('')}</div>`
 }
 function project(i){
@@ -143,14 +143,15 @@ function render(){
  if(modal.open)modal.close()
  const [route,id]=location.hash.slice(1).split('/'),i=fields.findIndex(f=>f.id===id)
  if(route==='content'&&main.querySelector('h1')){main.focus();return}
- const active=({workshops:'projects',field:'fields',project:'projects',course:'projects',class:'classes',lab:'classes'})[route]||route||'home'
+ const active=({foundations:'projects',workshops:'projects',field:'fields',project:'projects',course:'projects',class:'classes',lab:'classes'})[route]||route||'home'
  nav.querySelectorAll('a').forEach(a=>{let yes=a.hash==='#'+active;a.classList.toggle('active',yes);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
  if(typeof Classroom!=='undefined'&&['classes','class','lab'].includes(route)){Classroom.open(route,id,main);return}
  else if(route==='field'&&i>=0){main.innerHTML=field(i);lab(i)}
  else if(route==='project'&&(i>=0||id==='seaperch')){main.innerHTML=project(i);notebook(id)}
  else if(route==='quiz'){if(i>=0||id==='all')quiz(i);else main.innerHTML=picker()}
  else if(route==='college'){main.innerHTML=compare();compareEvents()}
- else if(route==='projects'&&window.ProjectLibrary)ProjectLibrary.open(id,main)
+ else if(route==='foundations'||(route==='projects'&&/^[A-Z]{2}-/.test(id||'')))ProjectLibrary.open(id,main)
+ else if(route==='projects'&&window.Studio)Studio.open(id,main)
  else if(route==='workshops'||route==='videos'||route==='projects')main.innerHTML=catalog(route==='videos')
  else if(route==='course')main.innerHTML=course()
  else if(route==='about')main.innerHTML=about()

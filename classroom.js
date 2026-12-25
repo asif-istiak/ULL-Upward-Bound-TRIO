@@ -9,7 +9,7 @@ const Classroom = (() => {
  const mag=svg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')
  const num=n=>String(n).padStart(2,'0')
  const decoder=new TextDecoder()
- const ppt = d => 'classes/'+d.id+'.pptx'
+ const ppt = d => (d.studio?'studio-':'classes/')+d.id+'.pptx'
  const dl = (d,label='Download PowerPoint') => '<a class="btn getdeck" download="'+safe(d.file)+'" href="'+ppt(d)+'" title="Download '+safe(d.topic)+' ('+(d.bytes/1e6).toFixed(1)+' MB)" aria-label="Download '+safe(d.topic)+' PowerPoint">'+down+label+'</a>'
  const link=(d,label='Open slides')=>'<a class="btn dark" href="#class/'+d.id+'">'+label+arrow+'</a>'
  const bysub = (s,label) => '<a href="#classes/'+s.slug+'">'+safe(label||s.name)+'</a>'
@@ -57,9 +57,9 @@ const Classroom = (() => {
   }
   async function text(name){return (await read(name,'text/plain')).text()}
   function media(name){
-   if(!/^ppt\/media\/[\w.-]+\.(png|mp4)$/.test(name))throw Error('Unknown media name')
+   if(!/^ppt\/media\/[\w.-]+\.(png|jpe?g|mp4)$/.test(name))throw Error('Unknown media name')
    if(!cache.has(name))cache.set(name,(async()=>{
-    const file=await read(name,name.endsWith('.mp4')?'video/mp4':'image/png')
+    const file=await read(name,name.endsWith('.mp4')?'video/mp4':name.endsWith('.png')?'image/png':'image/jpeg')
     if(current!==t)throw Error('Closed lesson')
     let url=URL.createObjectURL(file)
     t.urls.push(url)
@@ -76,15 +76,33 @@ const Classroom = (() => {
  const rel=(el,n)=>el?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships',n)
  const color=(el,base)=>{let v=attr(first(el,'srgbClr'),'val');return /^[a-f0-9]{6}$/i.test(v)?'#'+v:base}
  const el=(tag,cls)=>{let node=document.createElement(tag);node.className=cls;return node}
- async function page(deck,n){
+ async function page(deck,n,studio){
   const prefix='ppt/slides/',file='slide'+n+'.xml'
   const [slide,links,notes]=await Promise.all([prefix+file,prefix+'_rels/'+file+'.rels','ppt/notesSlides/notesSlide'+n+'.xml'].map(async path=>parse(await deck.text(path))))
   const lookup=Object.fromEntries(nodes(links,'Relationship').map(r=>[attr(r,'Id'),attr(r,'Target')]))
   const asset=id=>'ppt/media/'+lookup[id].split('/').pop()
   const frame=el('div','paper'+(n===1?' is-cover':''))
+  if(studio){frame.classList.add('case-page');frame.style.backgroundColor=color(first(slide,'bg'),'#fff')}
   const record={n,hidden:attr(slide.documentElement,'show')==='0',frame,title:'Slide '+n,notes:[],movie:false}
   const ready=[]
   for(let obj of first(slide,'spTree').children){
+   if(studio&&obj.localName==='graphicFrame'&&first(obj,'tbl')){
+    const table=el('table','case-grid'),xf=first(obj,'xfrm'),pos=first(xf,'off'),size=first(xf,'ext')
+    const dims=[attr(pos,'x'),attr(pos,'y'),attr(size,'cx'),attr(size,'cy')]
+    ;['left','top','width','height'].forEach((key,k)=>table.style[key]=Number(dims[k])/9525/(k%2?7.2:12.8)+'%')
+    nodes(obj,'tr').forEach((row,j)=>{
+      let tr=el('tr','')
+      for(const cell of nodes(row,'tc')){
+       let td=el(j?'td':'th','')
+       td.textContent=nodes(cell,'t').map(q=>q.textContent).join('')
+       td.style.backgroundColor=color(first(cell,'tcPr'),j?'white':'#102746')
+       td.style.color=color(first(cell,'rPr'),j?'#102746':'white')
+       tr.append(td)
+      }
+      table.append(tr)
+    })
+    frame.append(table);continue
+   }
    if(!['pic','sp'].includes(obj.localName))continue
    const props=first(obj,'cNvPr'), label=attr(props,'name'), model=first(obj,'spPr')
    const off=first(model,'off'),ext=first(model,'ext')
@@ -141,7 +159,7 @@ const Classroom = (() => {
   let label=subj?subj.name:'Class library'
   document.title=label+' | UL Lafayette TRIO Upward Bound'
   let intro=subj?'<a class="crumb" href="#classes">← All subjects</a>':'<div class="tag">TRIO Upward Bound</div>'
-  root.innerHTML='<section class="wash"><div class="wrap library-head">'+intro+'<h1>'+safe(label)+'</h1><p>'+(subj?subj.lessons.length+' classes':'93 classes across nine subjects')+'. Scroll through slides, try a student lab or download a PowerPoint.</p><div class="filter-bar"><label>'+mag+'<input type="search" id="lookup" aria-label="Search classes" placeholder="Search topics, projects or careers"></label><select id="subject" aria-label="Filter by subject"><option value="">All subjects</option>'+subjects.map(s=>'<option value="'+s.slug+'" '+(s===subj?'selected':'')+'>'+safe(s.name)+'</option>').join('')+'</select></div></div></section><section class="wrap shelves"><div class="between"><h2 id="count" aria-live="polite"></h2><button id="reset-search" class="jump" hidden>Clear search</button></div><div id="catalogue"></div></section>'
+  root.innerHTML='<section class="wash"><div class="wrap library-head">'+intro+'<h1>'+safe(label)+'</h1><p>'+(subj?subj.lessons.length+' classes':'45 classes across nine subjects')+'. Scroll through slides, try a student lab or download a PowerPoint.</p><div class="filter-bar"><label>'+mag+'<input type="search" id="lookup" aria-label="Search classes" placeholder="Search topics, projects or careers"></label><select id="subject" aria-label="Filter by subject"><option value="">All subjects</option>'+subjects.map(s=>'<option value="'+s.slug+'" '+(s===subj?'selected':'')+'>'+safe(s.name)+'</option>').join('')+'</select></div></div></section><section class="wrap shelves"><div class="between"><h2 id="count" aria-live="polite"></h2><button id="reset-search" class="jump" hidden>Clear search</button></div><div id="catalogue"></div></section>'
   const search=$('#lookup'),cat=$('#catalogue')
   const paint=()=>{
    let words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
@@ -157,15 +175,20 @@ const Classroom = (() => {
    cat.className='class-list'
    cat.innerHTML=rows.map(({s,d,j})=>listItem(s,d,j,!subj)).join('')||'<p class="no-matches">Try a shorter search or choose another subject.</p>'
   }
+  if(subj?.prior){
+    const supplement=el('details','wrap lab-archive')
+    supplement.innerHTML='<summary>More practice videos and quizzes</summary><div class="case-lab">'+subj.prior.map(it=>'<a href="#lab/'+it.id+'">'+safe(it.topic)+'</a>').join('')+'</div>'
+    root.append(supplement)
+  }
   search.value=searchTerm
   search.oninput=()=>{searchTerm=search.value;paint()}
   $('#reset-search').onclick=()=>{search.value=searchTerm='';paint();search.focus()}
   $('#subject').onchange=e=>{searchTerm='';location.hash='classes'+(e.target.value?'/'+e.target.value:'')}
   paint()
  }
- function labLink(d){return '<a class="btn light" href="#lab/'+d.id+'">Student lab '+arrow+'</a>'}
+ function labLink(d){return '<a class="btn light" href="#lab/'+d.id+'">'+(d.studio?'Video and quiz ':'Student lab ')+arrow+'</a>'}
  async function practice(t,s,d){
-  const [deck,labs]=await Promise.all([archive(ppt(d),t),archive('labs.zip',t)])
+  const [deck,labs]=await Promise.all([archive('classes/'+d.id+'.pptx',t),archive('labs.zip',t)])
   let markup=await labs.text(d.id+'.html')
   const assets=Array.from(markup.matchAll(/\{\{(ppt\/media\/[a-zA-Z0-9._-]+)\}\}/g))
   const urls=await Promise.all(assets.map(m=>deck.media(m[1])))
@@ -181,6 +204,7 @@ const Classroom = (() => {
   const body=$('#lesson-body'),visible=pages.filter(p=>!p.hidden),hints=pages.filter(p=>p.hidden)
   const near=s.lessons[s.lessons.indexOf(d)+1]
   body.innerHTML='<div class="deck-toolbar"><div class="wrap"><div class="page-controls"><button id="prev-slide" aria-label="Previous slide">‹</button><select id="jump-slide" aria-label="Jump to slide">'+visible.map(p=>'<option value="'+p.n+'">'+num(p.n)+' / '+visible.length+'　'+safe(p.title)+'</option>').join('')+'</select><button id="next-slide" aria-label="Next slide">›</button></div><div class="display-controls"><button id="read-view" aria-pressed="false">Reading view</button><button id="fill-view" aria-pressed="false">Expand</button></div></div><div id="slide-progress"></div></div><div class="slides"></div><div class="reader-end"><details id="all-hints"><summary>View all '+hints.length+' hint slides</summary><div class="hints"></div></details><section class="after-class"><div><h2>Try the student lab</h2><p>Test your predictions, take the 10-question quiz and print the activity sheet.</p></div>'+labLink(d)+'</section><div class="between">'+bysub(s,'← All classes')+(near?'<a href="#class/'+near.id+'">Next · '+safe(near.topic)+' →</a>':'')+'</div></div>'
+  if(!hints.length)$('#all-hints').hidden=true
   const hintbox=$('#all-hints'),list=$('.slides'),chooser=$('#jump-slide'),previous=$('#prev-slide'),next=$('#next-slide')
   let at=0,viewport=$('.deck-toolbar')
   const offset=()=>viewport.getBoundingClientRect().bottom+4
@@ -225,7 +249,8 @@ const Classroom = (() => {
    }
    sec.append(head,p.frame,feedback,notes)
    const transcription=el('div','read-copy')
-   for(const box of p.frame.querySelectorAll('.s-text')){
+   for(const box of p.frame.querySelectorAll('.s-text,table')){
+    if(box.tagName==='TABLE'){const table=box.cloneNode(true);table.removeAttribute('style');table.className='reader-table';transcription.append(table);continue}
     const elem=el(box.matches('button')?'button':box.classList.contains('s-title')?'h3':'p','')
     elem.textContent=box.textContent
     if(elem.tagName==='BUTTON')elem.onclick=()=>box.click()
@@ -233,6 +258,7 @@ const Classroom = (() => {
    }
    p.frame.after(transcription)
    ;(p.hidden?$('.hints'):list).append(sec)
+   if(d.studio&&p.n===Math.min(4,visible.length-1)){sec.append(CaseTool(d.id))}
   }
   let requested=false
   function update(){
@@ -280,18 +306,29 @@ const Classroom = (() => {
   root.innerHTML='<div class="wrap section" role="status">Opening classes…</div>'
   root.focus({preventScroll:true})
   try{
-   if(!subjects)subjects=await (await get('catalog.json?v=2',t)).json()
+   if(!subjects)subjects=await (await get('studio-catalog.json?v=1',t)).json()
    if(t!==current)return
    if(route==='classes'){shelf(root,subjects.find(s=>s.slug===id));return}
    let s=subjects.find(s=>s.lessons.some(d=>d.id===id)),d=s?.lessons.find(x=>x.id===id)
-   if(!d){shelf(root);return}
+   if(!d){
+    let old=subjects.find(f=>f.prior?.some(o=>o.id===id)),item=old?.prior.find(o=>o.id===id)
+    if(!item){shelf(root);return}
+    document.title=item.topic+' practice | Upward Bound'
+    root.innerHTML='<div class="wrap lesson-head">'+bysub(old,'← '+old.name+' classes')+'<h1>'+safe(item.topic)+' practice</h1><p>This topic is available as a supplemental video and quiz. Visit the class library for the new case-based presentations.</p></div><section id="lesson-body" class="lab-pane">Opening lab…</section>'
+    await practice(t,old,item);return
+   }
    const isLab=route==='lab'
    document.title=d.topic+(isLab?' lab':'')+' | UL Lafayette TRIO Upward Bound'
    const top='<div class="wrap lesson-head"><div class="pathway"><a href="#classes">Classes</a> / '+bysub(s)+' / '+num(s.lessons.indexOf(d)+1)+'</div><div class="lesson-lead"><h1>'+safe(d.topic)+(isLab?' lab':'')+'</h1><div class="l-actions">'+(isLab?link(d,'Back to slides'):labLink(d))+dl(d)+'</div></div>'+(isLab?'':'<p>'+safe(d.hook)+'</p>')+'</div>'
    root.innerHTML=top+'<section id="lesson-body" class="'+(isLab?'lab-pane':'viewer')+'"><div class="wrap section" role="status">Loading '+(isLab?'student lab':'slides and videos')+'…</div></section>'
    if(isLab){await practice(t,s,d);return}
+   if(d.studio){
+    const jump=document.createElement('button');jump.className='btn dark';jump.textContent='Try the exercise'
+    jump.onclick=()=>document.querySelector('#live-case')?.scrollIntoView({block:'center'})
+    $('.lesson-lead .l-actions').prepend(jump)
+   }
    const deck=await archive(ppt(d),t)
-   const pages=await Promise.all(Array.from({length:28},(_,i)=>page(deck,i+1)))
+   const pages=await Promise.all(Array.from({length:d.slides||28},(_,i)=>page(deck,i+1,d.studio)))
    if(t===current)mountSlides(t,s,d,pages)
   }catch(err){
    if(t!==current)return
